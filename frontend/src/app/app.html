@@ -1,0 +1,18 @@
+<div class="app-shell" [class.nav-visible]="showNav()">
+  <nav class="top-nav" *ngIf="showNav()">
+    <div class="brand" routerLink="/dashboard">
+      <span>Tekstac</span>
+      <span class="badge">Beta</span>
+    </div>
+    <div class="nav-links">
+      <a routerLink="/dashboard">Assessments</a>
+      <a routerLink="/admin/assessments" *ngIf="authService.isAdmin">Admin</a>
+      <span class="user-chip" *ngIf="authService.currentUser() as user">
+        {{ user.username }} · {{ user.role }}
+      </span>
+      <button class="outline" (click)="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <router-outlet />
+</div>

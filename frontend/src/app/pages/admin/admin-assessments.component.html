@@ -1,0 +1,133 @@
+<section class="builder">
+  <header>
+    <div>
+      <h1>{{ isEditMode ? 'Edit Assessment' : 'Create Assessment' }}</h1>
+      <p>Compose questions, test cases, and concept weightage.</p>
+    </div>
+    <button (click)="submit()" [disabled]="saving">
+      {{ saving ? 'Saving…' : (isEditMode ? 'Update Assessment' : 'Publish Assessment') }}
+    </button>
+  </header>
+
+  <form [formGroup]="form">
+    <div class="grid">
+      <label>
+        <span>Title</span>
+        <input type="text" formControlName="title" />
+      </label>
+
+      <label>
+        <span>Difficulty</span>
+        <select formControlName="difficulty">
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Duration (mins)</span>
+        <input type="number" formControlName="durationMinutes" />
+      </label>
+    </div>
+
+    <label class="full">
+      <span>Description</span>
+      <textarea rows="3" formControlName="description"></textarea>
+    </label>
+
+    <section class="questions">
+      <article class="question" *ngFor="let question of questionGroups; let i = index" [formGroup]="question">
+        <header>
+          <h3>Question {{ i + 1 }}</h3>
+          <button type="button" (click)="removeQuestion(i)" *ngIf="questions.length > 1">Remove</button>
+        </header>
+
+        <label>
+          <span>Title</span>
+          <input type="text" formControlName="title" />
+        </label>
+
+        <label>
+          <span>Prompt</span>
+          <textarea rows="4" formControlName="prompt"></textarea>
+        </label>
+
+        <div class="grid">
+          <label>
+            <span>Language</span>
+            <input type="text" formControlName="language" />
+          </label>
+          <label>
+            <span>Time Limit (s)</span>
+            <input type="number" formControlName="timeLimitSeconds" />
+          </label>
+        </div>
+
+        <label>
+          <span>Starter Code</span>
+          <textarea rows="3" formControlName="starterCode"></textarea>
+        </label>
+
+        <section>
+          <div class="section-head">
+            <h4>Concepts</h4>
+            <button type="button" (click)="addConcept(i)">+ Add Concept</button>
+          </div>
+          <div class="pill-grid">
+            <div class="pill" *ngFor="let concept of conceptGroups(i); let c = index" [formGroup]="concept">
+              <input type="text" formControlName="concept" placeholder="Concept name" />
+              <input type="number" formControlName="weightPercentage" placeholder="Weight %" />
+              <button 
+                type="button" 
+                class="remove-concept" 
+                (click)="removeConcept(i, c)"
+                *ngIf="concepts(i).length > 1"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h4>Test Cases ({{ testCases(i).length }})</h4>
+            <button type="button" (click)="addTestCase(i)">+ Add Test Case</button>
+          </div>
+
+          <div class="testcase-grid">
+            <div class="case" *ngFor="let testCase of testCaseGroups(i); let tcIndex = index" [formGroup]="testCase">
+              <div class="case-header">
+                <span class="case-number">Test Case {{ tcIndex + 1 }}</span>
+                <button 
+                  type="button" 
+                  class="remove-case" 
+                  (click)="removeTestCase(i, tcIndex)"
+                  *ngIf="testCases(i).length > 1"
+                >
+                  Remove
+                </button>
+              </div>
+              <textarea rows="2" formControlName="inputPayload" placeholder="Input"></textarea>
+              <textarea rows="2" formControlName="expectedOutput" placeholder="Expected output"></textarea>
+              <div class="case-meta">
+                <input type="number" formControlName="weight" placeholder="Weight" />
+                <select formControlName="visibility">
+                  <option>PUBLIC</option>
+                  <option>HIDDEN</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <button type="button" class="ghost" (click)="addQuestion()">+ Add Another Question</button>
+    </section>
+  </form>
+
+  <p class="message" [class.error]="message && (message.includes('failed') || message.includes('error') || message.includes('Error'))" *ngIf="message">{{ message }}</p>
+</section>
+
+

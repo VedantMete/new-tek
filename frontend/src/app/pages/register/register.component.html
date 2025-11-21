@@ -1,0 +1,47 @@
+<section class="auth-shell">
+  <div class="card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Choose candidate role to start attempting assessments</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Username</label>
+      <input type="text" placeholder="jane_doe" formControlName="username" />
+
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com" formControlName="email" />
+
+      <label>Password</label>
+      <input type="password" placeholder="Minimum 6 characters" formControlName="password" />
+
+      <div class="role-toggle">
+        <button
+          type="button"
+          [class.active]="form.controls.role.value === 'CANDIDATE'"
+          (click)="form.patchValue({ role: 'CANDIDATE' })"
+        >
+          Candidate
+        </button>
+        <button
+          type="button"
+          [class.active]="form.controls.role.value === 'ADMIN'"
+          (click)="form.patchValue({ role: 'ADMIN' })"
+        >
+          Admin
+        </button>
+      </div>
+
+      <button class="submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Creating account…' : 'Join Tekstac' }}
+      </button>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+    </form>
+
+    <p class="foot">
+      Have an account?
+      <a routerLink="/login">Sign in instead</a>
+    </p>
+  </div>
+</section>
+
+

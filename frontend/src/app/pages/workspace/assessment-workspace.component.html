@@ -1,0 +1,97 @@
+<div class="workspace" *ngIf="assessment(); else loadingTemplate">
+  <!-- Center-top timer strip -->
+  <div class="timer-strip">
+    <div class="timer-strip__inner">
+      <span>Time left</span>
+      <strong>{{ countdown() }}</strong>
+    </div>
+  </div>
+
+  <header class="workspace__bar">
+    <div class="header-left">
+      <h1>{{ assessment()?.title }}</h1>
+      <p>{{ assessment()?.description }}</p>
+    </div>
+    <div class="header-right">
+      <div class="camera-status" [class.active]="cameraActive()">
+        <span class="camera-indicator"></span>
+        <span>{{ cameraActive() ? 'Camera Active' : 'Camera Inactive' }}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="workspace__body">
+    <div class="problem-pane" *ngIf="currentQuestion() as question">
+      <div class="problem-content" [style.width.%]="splitPosition()">
+        <h2>{{ question.title }}</h2>
+        <article class="prompt">{{ question.prompt }}</article>
+      </div>
+
+      <div 
+        class="resizer" 
+        [class.resizing]="isResizing()"
+        (mousedown)="onSplitterMouseDown($event)"
+      ></div>
+
+      <div class="editor-pane" [style.width.%]="100 - splitPosition()">
+        <div class="editor-stack">
+          <div class="editor-region" [style.height.%]="editorHeight()">
+            <div class="editor-bar">
+              <span>{{ question.language }}</span>
+              <div class="actions">
+                <button [disabled]="isRunning()" (click)="runCode()">
+                  {{ isRunning() ? 'Running…' : 'Run' }}
+                </button>
+                <button class="submit" [disabled]="isSubmitting()" (click)="submitSolution()">
+                  {{ isSubmitting() ? 'Submitting…' : 'Submit' }}
+                </button>
+              </div>
+            </div>
+
+            <app-monaco-editor
+              [code]="editorCode"
+              [language]="getCurrentLanguage()"
+              (codeChange)="onCodeChange($event)"
+            ></app-monaco-editor>
+          </div>
+
+          <div
+            class="vertical-resizer"
+            [class.resizing]="isVerticalResizing()"
+            (mousedown)="onVerticalSplitterMouseDown($event)"
+          ></div>
+
+          <div class="console" [style.height.%]="100 - editorHeight()">
+            <div class="console-header">Console</div>
+            <div class="console-body">
+              <p *ngIf="consoleLogs().length === 0 && !isRunning()" class="console-placeholder">
+                Click "Run" to execute your code. Output will appear here.
+              </p>
+              <p *ngFor="let line of consoleLogs()" 
+                 [class.test-result-line]="line.includes('Test Case') || line.includes('=== Test Results') || line.includes('=== Summary')"
+                 [class.test-passed]="line.includes('PASSED')"
+                 [class.test-failed]="line.includes('FAILED')"
+                 [class.test-summary]="line.includes('=== Summary') || line.includes('=== Test Results')">
+                {{ line }}
+              </p>
+              <p *ngIf="submissionResult()">Score: {{ submissionResult()?.score }}%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading-state">Loading workspace…</div>
+</ng-template>
+
+<app-warning-modal
+  *ngIf="showWarning()"
+  [message]="warningMessage() || ''"
+  (acknowledged)="acknowledgeWarning()"
+  (closed)="acknowledgeWarning()"
+></app-warning-modal>
+
+

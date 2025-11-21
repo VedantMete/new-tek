@@ -1,0 +1,55 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="profile">
+      <h2>Hello, {{ authService.currentUser()?.username }}</h2>
+      <p>Role: {{ authService.currentUser()?.role }}</p>
+      <button (click)="authService.logout()">Logout</button>
+    </div>
+
+    <div class="admin-links" *ngIf="authService.isAdmin">
+      <a routerLink="/admin/assessments">Create Assessments →</a>
+      <a routerLink="/admin/malpractice-logs">View Malpractice Logs →</a>
+      <a routerLink="/admin/candidate-results">View Candidate Results →</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="headline">
+      <div>
+        <h1>Assessments</h1>
+        <p>Pick an assessment to start solving code problems.</p>
+      </div>
+      <div class="search">
+        <input type="text" placeholder="Search assessments..." [(ngModel)]="searchTerm" />
+      </div>
+    </div>
+
+    <section class="grid" *ngIf="!loading(); else loadingState">
+      <article class="card" *ngFor="let assessment of filteredAssessments">
+        <div class="pill">{{ assessment.difficulty ?? 'Unrated' }}</div>
+        <h3>{{ assessment.title }}</h3>
+        <p>{{ assessment.description }}</p>
+        <div class="meta">
+          <span>{{ assessment.durationMinutes }} mins</span>
+          <span>{{ assessment.questionCount }} questions</span>
+        </div>
+        <div class="card-actions">
+          <a class="cta" [routerLink]="['/assessment', assessment.id]">Enter Workspace</a>
+          <a 
+            *ngIf="authService.isAdmin" 
+            class="edit-btn" 
+            [routerLink]="['/admin/assessments/edit', assessment.id]"
+          >
+            Edit
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <ng-template #loadingState>
+      <div class="loading">Loading assessments…</div>
+    </ng-template>
+  </main>
+</div>
+
+

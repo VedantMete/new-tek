@@ -1,0 +1,164 @@
+<div class="candidate-results">
+  <header class="page-header">
+    <h1>Candidate Results</h1>
+    <p>View submissions and results for all candidates</p>
+  </header>
+
+  <div class="content-grid">
+    <aside class="assessments-sidebar">
+      <h2>Assessments</h2>
+      <div class="assessment-list">
+        <div
+          *ngFor="let assessment of assessments()"
+          class="assessment-item"
+          [class.active]="assessment.id === selectedAssessmentId()"
+          (click)="selectAssessment(assessment.id)"
+        >
+          <h3>{{ assessment.title }}</h3>
+          <p>{{ assessment.description }}</p>
+          <span class="meta">{{ assessment.difficulty }} • {{ assessment.durationMinutes }} min</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="results-main" *ngIf="selectedAssessmentId()">
+      <div *ngIf="loading()" class="loading">Loading submissions...</div>
+
+      <div *ngIf="!loading() && submissions().length === 0" class="empty-state">
+        <p>No submissions found for this assessment.</p>
+      </div>
+
+      <div *ngIf="!loading() && submissions().length > 0" class="results-content">
+        <div class="users-section">
+          <h2>Candidates</h2>
+          <div class="user-cards">
+            <div
+              *ngFor="let user of getUniqueUsers()"
+              class="user-card"
+              [class.selected]="user.userId === selectedUserId()"
+              (click)="viewUserSubmissions(user.userId)"
+            >
+              <div class="user-info">
+                <h3>{{ user.username }}</h3>
+                <p>{{ user.email }}</p>
+              </div>
+              <div class="submission-count">
+                <span class="count-badge">{{ user.submissionCount }}</span>
+                <span class="count-label">Submissions</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submissions-section" *ngIf="selectedUserId()">
+          <h2>Submissions</h2>
+          <div class="submission-list">
+            <div
+              *ngFor="let submission of getUserSubmissions(selectedUserId()!)"
+              class="submission-item"
+              [class.selected]="submission.id === selectedSubmission()?.id"
+              (click)="selectSubmission(submission)"
+            >
+              <div class="submission-header">
+                <span class="question-title">{{ submission.questionTitle }}</span>
+                <span
+                  class="status-badge"
+                  [style.background-color]="getStatusColor(submission.status) + '20'"
+                  [style.color]="getStatusColor(submission.status)"
+                >
+                  {{ submission.status }}
+                </span>
+              </div>
+              <div class="submission-meta">
+                <span>Score: {{ submission.score ? submission.score.toFixed(1) : '0.0' }}%</span>
+                <span>{{ submission.passedTestCases }}/{{ submission.totalTestCases }} passed</span>
+                <span>Attempt #{{ submission.attemptNumber }}</span>
+                <span>{{ formatTimestamp(submission.submittedAt) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submission-detail" *ngIf="selectedSubmission() as submission">
+          <div class="detail-header">
+            <h3>{{ submission.questionTitle }}</h3>
+            <div class="detail-meta">
+              <span
+                class="status-badge"
+                [style.background-color]="getStatusColor(submission.status) + '20'"
+                [style.color]="getStatusColor(submission.status)"
+              >
+                {{ submission.status }}
+              </span>
+              <span>Score: {{ submission.score ? submission.score.toFixed(1) : '0.0' }}%</span>
+              <span>{{ submission.passedTestCases }}/{{ submission.totalTestCases }} test cases passed</span>
+            </div>
+          </div>
+
+          <div class="detail-body">
+            <div class="code-section">
+              <h4>Submitted Code</h4>
+              <div class="code-meta">
+                <span>Language: {{ submission.language }}</span>
+                <span>Submitted: {{ formatTimestamp(submission.submittedAt) }}</span>
+                <span>Started: {{ formatTimestamp(submission.startedAt) }}</span>
+                <span>Attempt: #{{ submission.attemptNumber }}</span>
+              </div>
+              <app-monaco-editor
+                [code]="selectedCode()"
+                [language]="submission.language.toLowerCase()"
+                [readOnly]="true"
+              ></app-monaco-editor>
+            </div>
+
+            <div class="test-results-section">
+              <h4>Test Case Results</h4>
+              <div class="test-results">
+                <div
+                  *ngFor="let result of submission.testCaseResults; let i = index"
+                  class="test-result-item"
+                  [class.passed]="result.passed"
+                  [class.failed]="!result.passed"
+                >
+                  <div class="test-header">
+                    <span class="test-number">Test Case {{ i + 1 }}</span>
+                    <span
+                      class="test-status"
+                      [class.passed]="result.passed"
+                      [class.failed]="!result.passed"
+                    >
+                      {{ result.passed ? '✓ Passed' : '✗ Failed' }}
+                    </span>
+                  </div>
+                  <div class="test-details">
+                    <div class="test-input">
+                      <strong>Input:</strong>
+                      <pre>{{ result.inputPayload || 'N/A' }}</pre>
+                    </div>
+                    <div class="test-expected">
+                      <strong>Expected:</strong>
+                      <pre>{{ result.expectedOutput || 'N/A' }}</pre>
+                    </div>
+                    <div class="test-actual">
+                      <strong>Actual:</strong>
+                      <pre>{{ result.actualOutput || 'N/A' }}</pre>
+                    </div>
+                    <div class="test-logs" *ngIf="result.logs">
+                      <strong>Logs:</strong>
+                      <pre>{{ result.logs }}</pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div *ngIf="!selectedAssessmentId()" class="empty-selection">
+      <p>Select an assessment to view candidate results</p>
+    </div>
+  </div>
+</div>
+

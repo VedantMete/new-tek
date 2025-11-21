@@ -1,0 +1,27 @@
+<section class="auth-shell">
+  <div class="card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Sign in to attempt Tekstac assessments</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com" formControlName="email" />
+
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" formControlName="password" />
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Authenticating…' : 'Continue' }}
+      </button>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+    </form>
+
+    <p class="foot">
+      New here?
+      <a routerLink="/register">Create an account</a>
+    </p>
+  </div>
+</section>
+
+

@@ -1,0 +1,112 @@
+<div class="malpractice-logs">
+  <header class="page-header">
+    <h1>Malpractice Logs</h1>
+    <p>View and monitor proctoring events for all assessments</p>
+  </header>
+
+  <div class="content-grid">
+    <aside class="assessments-sidebar">
+      <h2>Assessments</h2>
+      <div class="assessment-list">
+        <div
+          *ngFor="let assessment of assessments()"
+          class="assessment-item"
+          [class.active]="assessment.id === selectedAssessmentId()"
+          (click)="selectAssessment(assessment.id)"
+        >
+          <h3>{{ assessment.title }}</h3>
+          <p>{{ assessment.description }}</p>
+          <span class="meta">{{ assessment.difficulty }} • {{ assessment.durationMinutes }} min</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="logs-main" *ngIf="selectedAssessmentId()">
+      <div *ngIf="loading()" class="loading">Loading proctoring data...</div>
+
+      <div *ngIf="!loading() && proctoringSummary().length === 0" class="empty-state">
+        <p>No proctoring events found for this assessment.</p>
+      </div>
+
+      <div *ngIf="!loading() && proctoringSummary().length > 0" class="summary-section">
+        <h2>Users with Proctoring Events</h2>
+        <div class="user-cards">
+          <div
+            *ngFor="let user of proctoringSummary()"
+            class="user-card"
+            [class.selected]="user.userId === selectedUserId()"
+            (click)="viewUserEvents(user.userId)"
+          >
+            <div class="user-info">
+              <h3>{{ user.username }}</h3>
+              <p>{{ user.email }}</p>
+            </div>
+            <div class="event-count">
+              <span class="count-badge">{{ user.totalEvents }}</span>
+              <span class="count-label">Events</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedUserEvents().length > 0" class="events-section">
+        <h2>Event Details for {{ getSelectedUserName() }}</h2>
+        <div class="events-list">
+          <div *ngFor="let event of selectedUserEvents()" class="event-item" [class.has-photo]="event.photoBase64">
+            <div class="event-header">
+              <span
+                class="event-type-badge"
+                [style.background-color]="getEventTypeColor(event.type) + '20'"
+                [style.color]="getEventTypeColor(event.type)"
+              >
+                {{ getEventTypeLabel(event.type) }}
+              </span>
+              <span class="event-time">{{ formatTimestamp(event.timestamp) }}</span>
+            </div>
+            <div class="event-body">
+              <p *ngIf="event.metadata" class="event-metadata">{{ event.metadata }}</p>
+              <div class="event-details">
+                <span>User: {{ event.username }} ({{ event.userEmail }})</span>
+                <span *ngIf="event.submissionId">Submission ID: {{ event.submissionId }}</span>
+              </div>
+              <div *ngIf="event.photoBase64" class="event-photo">
+                <h5>
+                  <span class="photo-icon">📷</span>
+                  Malpractice Photo Evidence
+                </h5>
+                <div class="photo-container">
+                  <img 
+                    [src]="getPhotoUrl(event.photoBase64)" 
+                    alt="Malpractice evidence" 
+                    (click)="openPhotoModal(event.photoBase64)"
+                    class="evidence-photo"
+                  />
+                  <div class="photo-overlay">
+                    <span class="view-full">Click to view full size</span>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="!event.photoBase64 && (event.type === 'MULTIPLE_FACES' || event.type === 'MOBILE_PHONE_DETECTED')" class="no-photo-notice">
+                <span class="notice-icon">⚠️</span>
+                Photo not available for this event
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div *ngIf="!selectedAssessmentId()" class="empty-selection">
+      <p>Select an assessment to view malpractice logs</p>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Modal -->
+<div *ngIf="showPhotoModal()" class="photo-modal" (click)="closePhotoModal()">
+  <div class="photo-modal-content" (click)="$event.stopPropagation()">
+    <button class="close-modal" (click)="closePhotoModal()">×</button>
+    <img [src]="selectedPhoto() || ''" alt="Malpractice evidence" />
+  </div>
+</div>
+
